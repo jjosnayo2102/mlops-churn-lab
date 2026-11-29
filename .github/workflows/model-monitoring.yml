@@ -34,14 +34,10 @@ jobs:
 
       - name: Descargar el modelo champion del último pipeline exitoso
         run: |
-          RUN_ID=$(gh run list --workflow mlops.yml --status success --limit 1 \
-            --json databaseId --jq '.[0].databaseId')
-          if [ -z "$RUN_ID" ]; then
-            echo "::error::No hay corridas exitosas de mlops.yml. Ejecuta primero el pipeline."
-            exit 1
-          fi
+          RUN_ID=$(gh run list --workflow mlops.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
           echo "Usando artefactos de la corrida $RUN_ID"
-          gh run download "$RUN_ID" --name production-artifacts --dir .
+          gh run download "$RUN_ID" -n production-artifacts -D /tmp/prod-artifacts
+          cp -rf /tmp/prod-artifacts/* .
 
       - name: Ejecutar monitor
         id: monitor
